@@ -1,11 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:raay/app/providers.dart';
 import 'package:raay/core/theme/spacing.dart';
-import 'package:raay/core/theme/typography.dart';
-import 'package:raay/core/utils/l10n_x.dart';
 import 'package:raay/core/widgets/design_gallery_screen.dart';
 import 'package:raay/core/widgets/widgets.dart';
+import 'package:raay/features/auth/phone_otp_screen.dart';
+import 'package:raay/features/create/add_edit_question_screen.dart';
+import 'package:raay/features/create/ai_draft_review_screen.dart';
+import 'package:raay/features/create/ai_generate_screen.dart';
+import 'package:raay/features/create/choose_method_screen.dart';
+import 'package:raay/features/create/manual_builder_screen.dart';
+import 'package:raay/features/create/review_publish_screen.dart';
+import 'package:raay/features/create/templates_screen.dart';
+import 'package:raay/features/home/home_screen.dart';
+import 'package:raay/features/my_surveys/my_surveys_screen.dart';
+import 'package:raay/features/onboarding/onboarding_screen.dart';
+import 'package:raay/features/profile/profile_screen.dart';
+import 'package:raay/features/profile/settings_screen.dart';
+import 'package:raay/features/profile/utility_screens.dart';
+import 'package:raay/features/respondent/confirmation_screen.dart';
+import 'package:raay/features/respondent/fill_survey_screen.dart';
+import 'package:raay/features/respondent/rejected_response_screen.dart';
+import 'package:raay/features/respondent/survey_detail_screen.dart';
+import 'package:raay/features/respondent/survey_list_screen.dart';
+import 'package:raay/features/responses/flagged_tab_screen.dart';
+import 'package:raay/features/responses/responses_flagged_screen.dart';
+import 'package:raay/features/responses/results_summary_screen.dart';
+import 'package:raay/features/sharing/share_survey_screen.dart';
 
 /// Canonical route paths from Section 6.1 of RAAY_AGENT_BRIEF.md.
 abstract final class AppRoutes {
@@ -64,11 +86,43 @@ CustomTransitionPage<void> buildSlidePage({
   );
 }
 
-/// Root GoRouter provider (skeleton in Milestone 0/1; wired to screens in Milestones 3-8).
+/// Full GoRouter configuration wiring all screens (01-22, U1-U6, /gallery).
 final routerProvider = Provider<GoRouter>((ref) {
+  final authRepo = ref.read(authRepositoryProvider);
+
   return GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation:
+        authRepo.currentUser != null ? AppRoutes.home : AppRoutes.onboarding,
+    redirect: (context, state) {
+      final signedIn = authRepo.currentUser != null;
+      final path = state.uri.path;
+      final isPublic =
+          path == AppRoutes.onboarding ||
+          path == AppRoutes.authOtp ||
+          path == AppRoutes.gallery;
+
+      if (!signedIn && !isPublic) {
+        return AppRoutes.onboarding;
+      }
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: AppRoutes.onboarding,
+        pageBuilder: (context, state) => const NoTransitionPage(
+          child: OnboardingScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.authOtp,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: PhoneOtpScreen(
+            mode: state.uri.queryParameters['mode'] ?? 'signup',
+          ),
+        ),
+      ),
       ShellRoute(
         builder: (context, state, child) => _MainShellScaffold(
           location: state.uri.path,
@@ -77,35 +131,206 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: AppRoutes.home,
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: _FoundationHomePlaceholder(),
-            ),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: HomeScreen()),
           ),
           GoRoute(
             path: AppRoutes.mySurveys,
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: _FoundationHomePlaceholder(),
-            ),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: MySurveysScreen()),
           ),
           GoRoute(
             path: AppRoutes.surveys,
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: _FoundationHomePlaceholder(),
-            ),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SurveyListScreen()),
           ),
           GoRoute(
             path: AppRoutes.flagged,
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: _FoundationHomePlaceholder(),
-            ),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: FlaggedTabScreen()),
           ),
           GoRoute(
             path: AppRoutes.profile,
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: _FoundationHomePlaceholder(),
-            ),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: ProfileScreen()),
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.create,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const ChooseMethodScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.createAi,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const AiGenerateScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.createAiDraft,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const AiDraftReviewScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.createManual,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: ManualBuilderScreen(
+            draftId: state.uri.queryParameters['draftId'],
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.createManualQuestion,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: AddEditQuestionScreen(
+            questionId: state.uri.queryParameters['qid'],
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.createTemplates,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const TemplatesScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.createReview,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const ReviewPublishScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.surveyShare,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: ShareSurveyScreen(
+            surveyId: state.pathParameters['id']!,
+            firstPublish: state.uri.queryParameters['firstPublish'] == 'true',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.surveyResponses,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: ResponsesFlaggedScreen(
+            surveyId: state.pathParameters['id']!,
+            initialFlaggedOnly:
+                state.uri.queryParameters['filter'] == 'flagged',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.surveyResults,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: ResultsSummaryScreen(surveyId: state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.fillSurvey,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: FillSurveyScreen(surveyId: state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.surveyDone,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: ConfirmationScreen(
+            rewardCredits:
+                int.tryParse(state.uri.queryParameters['reward'] ?? '8') ?? 8,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.surveyDetail,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: SurveyDetailScreen(surveyId: state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.rejectedResponse,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: RejectedResponseScreen(
+            responseId: state.pathParameters['rid']!,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const SettingsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.settingsPrivacy,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const WhatWeCheckScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.settingsPayout,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const PayoutMethodScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const EditProfileScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.settingsHelp,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const HelpSupportScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.settingsTerms,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const TermsScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.gallery,
@@ -113,14 +338,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const DesignGalleryScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.create,
-        pageBuilder: (context, state) => buildSlidePage(
-          context: context,
-          state: state,
-          child: const _FoundationHomePlaceholder(showBack: true),
         ),
       ),
     ],
@@ -162,49 +379,6 @@ class _MainShellScaffold extends StatelessWidget {
       bottomNavigationBar: RaayBottomBar(
         currentIndex: _currentIndex,
         onTap: (index) => _onTap(context, index),
-      ),
-    );
-  }
-}
-
-class _FoundationHomePlaceholder extends StatelessWidget {
-  const _FoundationHomePlaceholder({this.showBack = false});
-
-  final bool showBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Scaffold(
-      appBar: RaayTopBar(title: l10n.appTitle, showBack: showBack),
-      body: Padding(
-        padding: const EdgeInsets.all(AppSpacing.screenMargin),
-        child: Center(
-          child: RaayCard(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.milestonePlaceholderTitle,
-                  style: AppTypography.title,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.milestonePlaceholderSubtitle,
-                  style: AppTypography.label,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                RaayButton(
-                  label: l10n.openDesignGallery,
-                  onPressed: () => context.push(AppRoutes.gallery),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
