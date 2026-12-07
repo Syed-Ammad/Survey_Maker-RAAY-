@@ -1,0 +1,463 @@
+[
+  {
+    "id": "tpl_online_learning",
+    "name": "Online learning feedback",
+    "category": "Education",
+    "minutes": 4,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "dropdown",
+        "text": "Which year are you in?",
+        "options": ["First", "Second", "Third", "Fourth", "Postgraduate"],
+        "required": true,
+        "order": 0
+      },
+      {
+        "id": "q2",
+        "type": "single_choice",
+        "text": "How often do you join online classes?",
+        "options": ["Daily", "Weekly", "Rarely", "Never"],
+        "required": true,
+        "order": 1
+      },
+      {
+        "id": "q3",
+        "type": "likert",
+        "text": "Online classes are easy to follow.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 2
+      },
+      {
+        "id": "q4",
+        "type": "likert",
+        "text": "I can ask questions when I need to.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 3
+      },
+      {
+        "id": "q5",
+        "type": "single_choice",
+        "text": "Which device do you mostly use?",
+        "options": ["Phone", "Laptop", "Tablet"],
+        "required": true,
+        "order": 4
+      },
+      {
+        "id": "q6",
+        "type": "multi_choice",
+        "text": "Which problems do you face?",
+        "options": ["Internet", "Audio", "Platform", "Time", "None"],
+        "required": true,
+        "order": 5
+      },
+      {
+        "id": "q7",
+        "type": "single_choice",
+        "text": "Select \"Agree\" to show you are reading.",
+        "options": ["Agree", "Disagree"],
+        "required": true,
+        "isAttentionCheck": true,
+        "correctAnswer": "Agree",
+        "order": 6
+      },
+      {
+        "id": "q8",
+        "type": "open_text",
+        "text": "What one change would improve your online learning?",
+        "maxLength": 500,
+        "required": true,
+        "order": 7
+      }
+    ]
+  },
+  {
+    "id": "tpl_campus_services",
+    "name": "Campus services satisfaction",
+    "category": "Education",
+    "minutes": 4,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "rating",
+        "text": "How satisfied are you with the campus library?",
+        "scaleLabels": {"min": "Very dissatisfied", "max": "Very satisfied"},
+        "required": true,
+        "order": 0
+      },
+      {
+        "id": "q2",
+        "type": "rating",
+        "text": "How satisfied are you with the campus cafeteria?",
+        "scaleLabels": {"min": "Very dissatisfied", "max": "Very satisfied"},
+        "required": true,
+        "order": 1
+      },
+      {
+        "id": "q3",
+        "type": "rating",
+        "text": "How satisfied are you with campus Wi-Fi?",
+        "scaleLabels": {"min": "Very dissatisfied", "max": "Very satisfied"},
+        "required": true,
+        "order": 2
+      },
+      {
+        "id": "q4",
+        "type": "rating",
+        "text": "How satisfied are you with campus transport?",
+        "scaleLabels": {"min": "Very dissatisfied", "max": "Very satisfied"},
+        "required": true,
+        "order": 3
+      },
+      {
+        "id": "q5",
+        "type": "single_choice",
+        "text": "Which campus service matters most to you?",
+        "options": ["Library", "Cafeteria", "Wi-Fi", "Transport"],
+        "required": true,
+        "order": 4
+      },
+      {
+        "id": "q6",
+        "type": "single_choice",
+        "text": "To show you are reading, select \"Agree\".",
+        "options": ["Agree", "Disagree"],
+        "required": true,
+        "isAttentionCheck": true,
+        "correctAnswer": "Agree",
+        "order": 5
+      },
+      {
+        "id": "q7",
+        "type": "open_text",
+        "text": "What suggestions do you have for improving campus services?",
+        "maxLength": 500,
+        "required": false,
+        "order": 6
+      }
+    ]
+  },
+  {
+    "id": "tpl_study_habits",
+    "name": "Study habits and time use",
+    "category": "Education",
+    "minutes": 4,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "dropdown",
+        "text": "How many hours do you study per day?",
+        "options": ["Less than 1", "1 to 2", "3 to 4", "5 or more"],
+        "required": true,
+        "order": 0
+      },
+      {
+        "id": "q2",
+        "type": "single_choice",
+        "text": "Where do you study most often?",
+        "options": ["Home", "Library", "Hostel", "Cafe"],
+        "required": true,
+        "order": 1
+      },
+      {
+        "id": "q3",
+        "type": "likert",
+        "text": "Phone notifications frequently distract me while studying.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 2
+      },
+      {
+        "id": "q4",
+        "type": "dropdown",
+        "text": "How many hours do you sleep on a typical weeknight?",
+        "options": ["Under 5 hours", "5 to 6 hours", "7 to 8 hours", "More than 8 hours"],
+        "required": true,
+        "order": 3
+      },
+      {
+        "id": "q5",
+        "type": "multi_choice",
+        "text": "Which study aids do you use?",
+        "options": ["Past papers", "Flashcards", "YouTube lectures", "Study groups", "Notes"],
+        "required": true,
+        "order": 4
+      },
+      {
+        "id": "q6",
+        "type": "single_choice",
+        "text": "To show you are reading, select \"Agree\".",
+        "options": ["Agree", "Disagree"],
+        "required": true,
+        "isAttentionCheck": true,
+        "correctAnswer": "Agree",
+        "order": 5
+      },
+      {
+        "id": "q7",
+        "type": "open_text",
+        "text": "What is your biggest challenge in managing study time?",
+        "maxLength": 500,
+        "required": false,
+        "order": 6
+      }
+    ]
+  },
+  {
+    "id": "tpl_app_usability",
+    "name": "App usability feedback",
+    "category": "Research",
+    "minutes": 4,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "likert",
+        "text": "The app felt easy to use from the very first screen.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 0
+      },
+      {
+        "id": "q2",
+        "type": "likert",
+        "text": "Labels, buttons, and messages were clear and understandable.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 1
+      },
+      {
+        "id": "q3",
+        "type": "likert",
+        "text": "I could complete my main task quickly without extra steps.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 2
+      },
+      {
+        "id": "q4",
+        "type": "likert",
+        "text": "I felt confident navigating between screens.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 3
+      },
+      {
+        "id": "q5",
+        "type": "likert",
+        "text": "The layout and controls felt consistent throughout the app.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 4
+      },
+      {
+        "id": "q6",
+        "type": "likert",
+        "text": "I would want to use this app again for future tasks.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 5
+      },
+      {
+        "id": "q7",
+        "type": "single_choice",
+        "text": "To show you are reading, select \"Agree\".",
+        "options": ["Agree", "Disagree"],
+        "required": true,
+        "isAttentionCheck": true,
+        "correctAnswer": "Agree",
+        "order": 6
+      },
+      {
+        "id": "q8",
+        "type": "open_text",
+        "text": "What confused you?",
+        "maxLength": 500,
+        "required": false,
+        "order": 7
+      }
+    ]
+  },
+  {
+    "id": "tpl_customer_satisfaction",
+    "name": "Customer satisfaction",
+    "category": "Business",
+    "minutes": 4,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "rating",
+        "text": "How would you rate your overall experience?",
+        "scaleLabels": {"min": "Poor", "max": "Excellent"},
+        "required": true,
+        "order": 0
+      },
+      {
+        "id": "q2",
+        "type": "dropdown",
+        "text": "How likely are you to recommend us (0 to 10)?",
+        "options": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+        "required": true,
+        "order": 1
+      },
+      {
+        "id": "q3",
+        "type": "single_choice",
+        "text": "What did you like most?",
+        "options": ["Product quality", "Price", "Delivery speed", "Customer support"],
+        "required": true,
+        "order": 2
+      },
+      {
+        "id": "q4",
+        "type": "likert",
+        "text": "The service provided good value for money.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 3
+      },
+      {
+        "id": "q5",
+        "type": "likert",
+        "text": "Staff or support handled my questions well.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 4
+      },
+      {
+        "id": "q6",
+        "type": "single_choice",
+        "text": "To show you are reading, select \"Agree\".",
+        "options": ["Agree", "Disagree"],
+        "required": true,
+        "isAttentionCheck": true,
+        "correctAnswer": "Agree",
+        "order": 5
+      },
+      {
+        "id": "q7",
+        "type": "open_text",
+        "text": "How can we improve?",
+        "maxLength": 500,
+        "required": false,
+        "order": 6
+      }
+    ]
+  },
+  {
+    "id": "tpl_event_feedback",
+    "name": "Event feedback",
+    "category": "Events",
+    "minutes": 3,
+    "questions": [
+      {
+        "id": "q1",
+        "type": "rating",
+        "text": "How would you rate the event overall?",
+        "scaleLabels": {"min": "Poor", "max": "Excellent"},
+        "required": true,
+        "order": 0
+      },
+      {
+        "id": "q2",
+        "type": "yes_no",
+        "text": "Would you attend this event again?",
+        "options": ["Yes", "No"],
+        "required": true,
+        "order": 1
+      },
+      {
+        "id": "q3",
+        "type": "single_choice",
+        "text": "What was the best part of the event?",
+        "options": ["Speakers", "Networking", "Workshops", "Refreshments"],
+        "required": true,
+        "order": 2
+      },
+      {
+        "id": "q4",
+        "type": "likert",
+        "text": "The event was well organised.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 3
+      },
+      {
+        "id": "q5",
+        "type": "likert",
+        "text": "The venue was comfortable and accessible.",
+        "scaleLabels": {"min": "Strongly disagree", "max": "Strongly agree"},
+        "required": true,
+        "order": 4
+      },
+      {
+        "id": "q6",
+        "type": "single_choice",
+        "text": "To show you are reading, select \"Agree\".",
+        "options": ["Agree", "Disagree"],
+        "required": true,
+        "isAttentionCheck": true,
+        "correctAnswer": "Agree",
+        "order": 5
+      },
+      {
+        "id": "q7",
+        "type": "open_text",
+        "text": "Any suggestions for our next event?",
+        "maxLength": 500,
+        "required": false,
+        "order": 6
+      }
+    ]
+  },
+  {
+    "id": "tpl_demographics",
+    "name": "Demographics block",
+    "category": "Research",
+    "minutes": 2,
+    "isDemographicsBlock": true,
+    "questions": [
+      {
+        "id": "demo_age",
+        "type": "dropdown",
+        "text": "Age group (optional)",
+        "options": ["18-24", "25-34", "35-44", "45-54", "55+"],
+        "required": false,
+        "order": 0
+      },
+      {
+        "id": "demo_gender",
+        "type": "single_choice",
+        "text": "Gender (optional)",
+        "options": ["Female", "Male", "Prefer not to say"],
+        "required": false,
+        "order": 1
+      },
+      {
+        "id": "demo_city",
+        "type": "dropdown",
+        "text": "City (optional)",
+        "options": ["Islamabad", "Lahore", "Karachi", "Peshawar", "Quetta", "Other"],
+        "required": false,
+        "order": 2
+      },
+      {
+        "id": "demo_education",
+        "type": "dropdown",
+        "text": "Education level (optional)",
+        "options": ["High school", "Undergraduate", "Postgraduate", "Other"],
+        "required": false,
+        "order": 3
+      },
+      {
+        "id": "demo_occupation",
+        "type": "dropdown",
+        "text": "Occupation (optional)",
+        "options": ["Student", "Employed", "Self-employed", "Not working", "Other"],
+        "required": false,
+        "order": 4
+      }
+    ]
+  }
+]
