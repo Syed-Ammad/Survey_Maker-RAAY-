@@ -5,3 +5,6 @@
 -keep class io.flutter.view.** { *; }
 -keep class io.flutter.** { *; }
 -keep class io.flutter.plugins.** { *; }
+
+# Flutter engine references optional Play Core deferred component classes
+-dontwarn com.google.android.play.core.**
