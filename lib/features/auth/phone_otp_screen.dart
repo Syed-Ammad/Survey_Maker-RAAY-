@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:raay/app/app_config.dart';
 import 'package:raay/app/providers.dart';
 import 'package:raay/app/router.dart';
 import 'package:raay/core/constants/limits.dart';
@@ -88,7 +89,13 @@ class _PhoneOtpScreenState extends ConsumerState<PhoneOtpScreen> {
       setState(() => _codeSent = true);
       _startCountdown();
       _otpFocusNodes.first.requestFocus();
-      RaayToast.show(context, message: 'Mock OTP sent. Use code 123456.');
+      final isMock = ref.read(backendModeProvider) == BackendMode.mock;
+      RaayToast.show(
+        context,
+        message: isMock
+            ? 'Mock mode: use demo code 123456.'
+            : '6-digit verification code sent via SMS.',
+      );
     } on RepositoryException catch (e) {
       if (mounted) setState(() => _phoneError = e.message);
     } finally {

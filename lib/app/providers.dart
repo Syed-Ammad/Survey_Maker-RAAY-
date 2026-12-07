@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:raay/app/app_config.dart';
 import 'package:raay/data/models/models.dart';
+import 'package:raay/data/repositories/firebase/firebase_auth_repository.dart';
 import 'package:raay/data/repositories/mock/mock_repositories.dart';
 import 'package:raay/data/repositories/mock/mock_store.dart';
 import 'package:raay/data/repositories/repositories.dart';
@@ -30,7 +31,12 @@ final mockStoreProvider = Provider<MockStore>((ref) {
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  return MockAuthRepository(ref.watch(mockStoreProvider));
+  final mode = ref.watch(backendModeProvider);
+  final store = ref.watch(mockStoreProvider);
+  if (mode == BackendMode.firebase) {
+    return FirebaseAuthRepository(store);
+  }
+  return MockAuthRepository(store);
 });
 
 final surveyRepositoryProvider = Provider<SurveyRepository>((ref) {
