@@ -6,6 +6,7 @@ import 'package:raay/app/providers.dart';
 import 'package:raay/core/theme/colors.dart';
 import 'package:raay/core/theme/spacing.dart';
 import 'package:raay/core/theme/typography.dart';
+import 'package:raay/core/utils/statistics_helper.dart';
 import 'package:raay/core/widgets/widgets.dart';
 import 'package:raay/data/models/models.dart';
 import 'package:raay/features/responses/responses_flagged_screen.dart';
@@ -136,6 +137,8 @@ class _ResultsSummaryScreenState extends ConsumerState<ResultsSummaryScreen> {
                 flagged: flagged.length,
                 rejected: rejected.length,
               ),
+              const SizedBox(height: AppSpacing.md),
+              _ResponseTrendCard(responses: included),
               const SizedBox(height: AppSpacing.md),
               if (included.isEmpty)
                 const RaayEmptyState(
@@ -292,11 +295,31 @@ class _QuestionResultCard extends StatelessWidget {
 
     if (question.type == QuestionType.openText) {
       final themes = _extractThemes(values);
+      final sentiment = StatisticsHelper.analyzeSentiment(values);
       return RaayCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(question.text, style: AppTypography.heading),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                RaayTag(
+                  kind: RaayTagKind.accepted,
+                  labelOverride: 'Positive: ${sentiment.positive}',
+                ),
+                RaayTag(
+                  kind: RaayTagKind.exchange,
+                  labelOverride: 'Neutral: ${sentiment.neutral}',
+                ),
+                RaayTag(
+                  kind: RaayTagKind.flagged,
+                  labelOverride: 'Constructive: ${sentiment.constructive}',
+                ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.xs),
             Text('Common themes', style: AppTypography.label),
             const SizedBox(height: AppSpacing.xs),
@@ -363,13 +386,11 @@ class _QuestionResultCard extends StatelessWidget {
     }
     final total = values.isEmpty ? 1 : values.length;
 
-    double? avg;
+    DescriptiveStats? stats;
     if (question.type == QuestionType.likert ||
         question.type == QuestionType.rating) {
       final nums = values.map(double.tryParse).whereType<double>().toList();
-      if (nums.isNotEmpty) {
-        avg = nums.reduce((a, b) => a + b) / nums.length;
-      }
+      stats = StatisticsHelper.computeDescriptive(nums);
     }
 
     return RaayCard(
@@ -377,14 +398,29 @@ class _QuestionResultCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(question.text, style: AppTypography.heading),
-          if (avg != null) ...[
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              'Average: ${avg.toStringAsFixed(2)} / 5',
-              style: AppTypography.label.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-              ),
+          if (stats != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                RaayTag(
+                  kind: RaayTagKind.exchange,
+                  labelOverride: 'Mean ${stats.mean.toStringAsFixed(2)}',
+                ),
+                RaayTag(
+                  kind: RaayTagKind.exchange,
+                  labelOverride: 'Median ${stats.median.toStringAsFixed(1)}',
+                ),
+                RaayTag(
+                  kind: RaayTagKind.exchange,
+                  labelOverride: 'Mode ${stats.mode.toStringAsFixed(0)}',
+                ),
+                RaayTag(
+                  kind: RaayTagKind.pending,
+                  labelOverride: 'SD ${stats.stdDev.toStringAsFixed(2)}',
+                ),
+              ],
             ),
           ],
           const SizedBox(height: AppSpacing.sm),
@@ -486,5 +522,91 @@ class _QuestionResultCard extends StatelessWidget {
       ..sort((a, b) => b.value.compareTo(a.value));
     if (sorted.isEmpty) return const ['Feedback'];
     return sorted.take(4).map((e) => e.key).toList();
+  }
+}
+
+class _ResponseTrendCard extends StatelessWidget {
+  const _ResponseTrendCard({required this.responses});
+
+  final List<SurveyResponse> responses;
+
+  @override
+  Widget build(BuildContext context) {
+    final points = StatisticsHelper.computeDailyTrend(responses);
+    if (points.isEmpty) return const SizedBox.shrink();
+
+    final avgSec = responses.isEmpty
+        ? 0
+        : (responses.fold<int>(0, (s, r) => s + r.durationMs) /
+                responses.length /
+                1000)
+            .round();
+
+    return RaayCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text('Responses over time', style: AppTypography.heading),
+              ),
+              RaayTag(
+                kind: RaayTagKind.exchange,
+                labelOverride: 'Avg ${avgSec}s',
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            height: 150,
+            child: LineChart(
+              LineChartData(
+                gridData: const FlGridData(show: false),
+                borderData: FlBorderData(show: false),
+                titlesData: FlTitlesData(
+                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: true, reservedSize: 28),
+                  ),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      interval: 1,
+                      getTitlesWidget: (value, _) {
+                        final idx = value.toInt();
+                        if (idx < 0 || idx >= points.length) {
+                          return const SizedBox.shrink();
+                        }
+                        return Text(
+                          points[idx].dayLabel,
+                          style: AppTypography.tag.copyWith(fontSize: 10),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                lineBarsData: [
+                  LineChartBarData(
+                    isCurved: true,
+                    color: AppColors.primary,
+                    barWidth: 3,
+                    belowBarData: BarAreaData(
+                      show: true,
+                      color: AppColors.primary.withValues(alpha: 0.12),
+                    ),
+                    spots: [
+                      for (var i = 0; i < points.length; i++)
+                        FlSpot(i.toDouble(), points[i].count.toDouble()),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

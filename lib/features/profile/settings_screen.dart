@@ -17,6 +17,7 @@ class SettingsScreen extends ConsumerWidget {
     final user = ref.watch(currentUserProvider).valueOrNull ??
         ref.watch(authRepositoryProvider).currentUser;
     final locale = ref.watch(localeProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     return Scaffold(
       appBar: const RaayTopBar(title: 'Settings'),
@@ -57,6 +58,33 @@ class SettingsScreen extends ConsumerWidget {
                               .updateProfile(language: 'ur');
                         }
                       },
+                    ),
+                  ],
+                ),
+                const Divider(),
+                const SizedBox(height: AppSpacing.xs),
+                Text('Theme', style: AppTypography.heading),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  children: [
+                    RaayChip(
+                      label: 'Light',
+                      selected: themeMode == ThemeMode.light,
+                      onTap: () => ref.read(themeModeProvider.notifier).state =
+                          ThemeMode.light,
+                    ),
+                    RaayChip(
+                      label: 'Dark',
+                      selected: themeMode == ThemeMode.dark,
+                      onTap: () => ref.read(themeModeProvider.notifier).state =
+                          ThemeMode.dark,
+                    ),
+                    RaayChip(
+                      label: 'System',
+                      selected: themeMode == ThemeMode.system,
+                      onTap: () => ref.read(themeModeProvider.notifier).state =
+                          ThemeMode.system,
                     ),
                   ],
                 ),

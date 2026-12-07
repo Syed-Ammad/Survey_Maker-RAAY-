@@ -28,7 +28,7 @@ class _SurveyListScreenState extends ConsumerState<SurveyListScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _filter = 'All';
 
-  static const _filters = ['All', 'Paid', 'Exchange', 'Short'];
+  static const _filters = ['All', 'Paid', 'Exchange', 'Short', 'Saved'];
 
   @override
   void dispose() {
@@ -39,6 +39,9 @@ class _SurveyListScreenState extends ConsumerState<SurveyListScreen> {
   @override
   Widget build(BuildContext context) {
     final asyncSurveys = ref.watch(_communitySurveysProvider);
+    final user = ref.watch(currentUserProvider).valueOrNull ??
+        ref.watch(authRepositoryProvider).currentUser;
+    final bookmarks = user?.bookmarkedSurveyIds ?? const <String>[];
 
     return Scaffold(
       appBar: const RaayTopBar(title: 'Surveys for you', showBack: false),
@@ -111,6 +114,7 @@ class _SurveyListScreenState extends ConsumerState<SurveyListScreen> {
                       'Paid' => s.mode == CollectionMode.paid,
                       'Exchange' => s.mode == CollectionMode.exchange,
                       'Short' => s.estimatedMinutes < 5,
+                      'Saved' => bookmarks.contains(s.id),
                       _ => true,
                     };
                   }).toList();
@@ -139,6 +143,7 @@ class _SurveyListScreenState extends ConsumerState<SurveyListScreen> {
                         const SizedBox(height: AppSpacing.cardGap),
                     itemBuilder: (context, i) {
                       final s = filtered[i];
+                      final isSaved = bookmarks.contains(s.id);
                       return RaayCard(
                         onTap: () => context.push('/surveys/${s.id}'),
                         child: Column(
@@ -150,6 +155,23 @@ class _SurveyListScreenState extends ConsumerState<SurveyListScreen> {
                                   child: Text(
                                     s.title,
                                     style: AppTypography.heading,
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: isSaved ? 'Remove bookmark' : 'Save survey',
+                                  onPressed: () async {
+                                    await ref
+                                        .read(authRepositoryProvider)
+                                        .toggleBookmark(s.id);
+                                    ref.read(dataVersionProvider.notifier).state++;
+                                  },
+                                  icon: Icon(
+                                    isSaved
+                                        ? Icons.bookmark
+                                        : Icons.bookmark_border,
+                                    color: isSaved
+                                        ? AppColors.primary
+                                        : AppColors.muted,
                                   ),
                                 ),
                                 RaayTag(

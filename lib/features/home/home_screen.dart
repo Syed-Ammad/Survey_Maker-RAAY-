@@ -6,6 +6,7 @@ import 'package:raay/app/router.dart';
 import 'package:raay/core/theme/colors.dart';
 import 'package:raay/core/theme/spacing.dart';
 import 'package:raay/core/theme/typography.dart';
+import 'package:raay/core/widgets/app_tutorial_overlay.dart';
 import 'package:raay/core/widgets/widgets.dart';
 import 'package:raay/data/models/models.dart';
 
@@ -80,12 +81,36 @@ final _homeDataProvider = FutureProvider<_HomeData>((ref) async {
   );
 });
 
-/// Screen 03: Home screen with credits hero card, active survey card, stats, and recommendations.
-class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+/// Screen 03: Home screen with credits hero card, active survey card, stats, notifications, and recommendations.
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({this.showTour = false, super.key});
+
+  final bool showTour;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _tourShown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.showTour) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted || _tourShown) return;
+        _tourShown = true;
+        await showAppTutorialDialog(context);
+        await ref
+            .read(authRepositoryProvider)
+            .updateProfile(tutorialSeen: true);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider).valueOrNull ??
         ref.watch(authRepositoryProvider).currentUser;
     final asyncData = ref.watch(_homeDataProvider);
@@ -114,7 +139,9 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               data: (data) {
-                final firstName = (user?.displayName ?? 'Researcher').split(' ').first;
+                final firstName = (user?.displayName.trim().isNotEmpty == true)
+                    ? user!.displayName.trim().split(' ').first
+                    : 'Researcher';
                 final liveSurvey = data.mySurveys.cast<SurveyModel?>().firstWhere(
                   (s) => s?.status == SurveyStatus.live,
                   orElse: () => null,
@@ -132,7 +159,19 @@ class HomeScreen extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.xs),
+                        IconButton(
+                          tooltip: 'Notifications',
+                          constraints: const BoxConstraints(
+                            minWidth: AppSpacing.minTapTarget,
+                            minHeight: AppSpacing.minTapTarget,
+                          ),
+                          onPressed: () => context.push(AppRoutes.notifications),
+                          icon: const Icon(
+                            Icons.notifications_outlined,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
                         RaayChip(
                           label: '${data.wallet.credits} credits',
                           selected: true,

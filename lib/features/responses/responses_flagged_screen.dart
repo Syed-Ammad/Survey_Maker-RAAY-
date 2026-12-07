@@ -229,7 +229,48 @@ class _ResponsesFlaggedScreenState
                       responses: responses,
                     ),
                   ),
-                  if (survey.status == SurveyStatus.live)
+                  RaayButton(
+                    label: 'Duplicate',
+                    variant: RaayButtonVariant.secondary,
+                    expand: false,
+                    onPressed: () async {
+                      final copy = await ref
+                          .read(surveyRepositoryProvider)
+                          .duplicateSurvey(survey.id);
+                      ref.read(dataVersionProvider.notifier).state++;
+                      if (context.mounted) {
+                        RaayToast.show(context, message: 'Duplicated as draft.');
+                        await context.push(
+                          '${AppRoutes.createManual}?draftId=${copy.id}',
+                        );
+                      }
+                    },
+                  ),
+                  if (survey.status == SurveyStatus.live ||
+                      survey.status == SurveyStatus.paused)
+                    RaayButton(
+                      label: survey.status == SurveyStatus.paused
+                          ? 'Resume'
+                          : 'Pause',
+                      variant: RaayButtonVariant.secondary,
+                      expand: false,
+                      onPressed: () async {
+                        final updated = await ref
+                            .read(surveyRepositoryProvider)
+                            .togglePauseSurvey(survey.id);
+                        ref.read(dataVersionProvider.notifier).state++;
+                        if (context.mounted) {
+                          RaayToast.show(
+                            context,
+                            message: updated.status == SurveyStatus.paused
+                                ? 'Survey paused.'
+                                : 'Survey resumed.',
+                          );
+                        }
+                      },
+                    ),
+                  if (survey.status == SurveyStatus.live ||
+                      survey.status == SurveyStatus.paused)
                     RaayButton(
                       label: 'Close survey',
                       variant: RaayButtonVariant.textLink,

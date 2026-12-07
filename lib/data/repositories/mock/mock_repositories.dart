@@ -92,17 +92,19 @@ class MockAuthRepository implements AuthRepository {
       return (user: _store.users[existingUid]!, isNewAccount: false);
     }
 
-    // Create a brand-new verified account and credit the one-time demo welcome bonus.
+    // Create a brand-new verified account with empty name so Profile Setup collects user details.
     final uid = 'user_${DateTime.now().millisecondsSinceEpoch}';
     final now = DateTime.now();
     final newUser = AppUser(
       uid: uid,
-      displayName: 'Ayesha Raza',
+      displayName: '',
       maskedPhone: InputValidators.maskPhone(normalized),
       language: 'en',
       phoneVerified: true,
       isDemo: false,
       createdAt: now,
+      profileCompleted: false,
+      tutorialSeen: false,
     );
     _store.users[uid] = newUser;
     _store.phoneToUid[normalized] = uid;
@@ -123,6 +125,12 @@ class MockAuthRepository implements AuthRepository {
         note: 'Rs 100 welcome bonus (demo)',
         createdAt: now,
       ),
+    );
+    _store.addNotification(
+      uid: uid,
+      title: 'Welcome to RAAY!',
+      body: 'Your Rs 100 demo welcome credit has been added to your wallet.',
+      route: '/profile',
     );
     _store.currentUid = uid;
     await _store.persist();
@@ -148,6 +156,12 @@ class MockAuthRepository implements AuthRepository {
     String? language,
     bool? notificationsOn,
     PayoutMethodConfig? payoutMethod,
+    int? age,
+    String? audienceGroup,
+    String? city,
+    String? institution,
+    bool? profileCompleted,
+    bool? tutorialSeen,
   }) async {
     _store.ensureInitialized();
     final user = _store.currentUser;
@@ -159,7 +173,33 @@ class MockAuthRepository implements AuthRepository {
       language: language ?? user.language,
       notificationsOn: notificationsOn ?? user.notificationsOn,
       payoutMethod: payoutMethod ?? user.payoutMethod,
+      age: age ?? user.age,
+      audienceGroup: audienceGroup ?? user.audienceGroup,
+      city: city ?? user.city,
+      institution: institution ?? user.institution,
+      profileCompleted: profileCompleted ?? user.profileCompleted,
+      tutorialSeen: tutorialSeen ?? user.tutorialSeen,
     );
+    _store.users[user.uid] = updated;
+    await _store.persist();
+    _store.notifyUser();
+    return updated;
+  }
+
+  @override
+  Future<AppUser> toggleBookmark(String surveyId) async {
+    _store.ensureInitialized();
+    final user = _store.currentUser;
+    if (user == null) {
+      throw const RepositoryException('Please sign in first.', code: 'unauthenticated');
+    }
+    final list = List<String>.from(user.bookmarkedSurveyIds);
+    if (list.contains(surveyId)) {
+      list.remove(surveyId);
+    } else {
+      list.add(surveyId);
+    }
+    final updated = user.copyWith(bookmarkedSurveyIds: list);
     _store.users[user.uid] = updated;
     await _store.persist();
     _store.notifyUser();
@@ -381,6 +421,54 @@ class MockSurveyRepository implements SurveyRepository {
   }
 
   @override
+  Future<SurveyModel> duplicateSurvey(String surveyId) async {
+    _store.ensureInitialized();
+    final orig = _store.surveys[surveyId];
+    if (orig == null) {
+      throw const RepositoryException('Survey not found.', code: 'not-found');
+    }
+    final now = DateTime.now();
+    final clone = SurveyModel(
+      id: 'srv_${now.millisecondsSinceEpoch}',
+      ownerId: orig.ownerId,
+      ownerShortName: orig.ownerShortName,
+      ownerReputation: orig.ownerReputation,
+      ownerStudiesCount: orig.ownerStudiesCount,
+      title: '${orig.title} (Copy)',
+      description: orig.description,
+      audience: orig.audience,
+      targetResponses: orig.targetResponses,
+      estimatedMinutes: orig.estimatedMinutes,
+      mode: orig.mode,
+      status: SurveyStatus.draft,
+      closeRule: orig.closeRule,
+      anonymous: orig.anonymous,
+      access: orig.access,
+      questions: orig.questions,
+      createdAt: now,
+    );
+    _store.surveys[clone.id] = clone;
+    await _store.persist();
+    return clone;
+  }
+
+  @override
+  Future<SurveyModel> togglePauseSurvey(String surveyId) async {
+    _store.ensureInitialized();
+    final survey = _store.surveys[surveyId];
+    if (survey == null) {
+      throw const RepositoryException('Survey not found.', code: 'not-found');
+    }
+    final nextStatus = survey.status == SurveyStatus.paused
+        ? SurveyStatus.live
+        : SurveyStatus.paused;
+    final updated = survey.copyWith(status: nextStatus);
+    _store.surveys[surveyId] = updated;
+    await _store.persist();
+    return updated;
+  }
+
+  @override
   Future<SurveyModel> closeSurvey(String surveyId) async {
     _store.ensureInitialized();
     final survey = _store.surveys[surveyId];
@@ -586,6 +674,7 @@ class MockResponseRepository implements ResponseRepository {
       _store.users[user.uid] = user.copyWith(
         answeredCount: user.answeredCount + 1,
         acceptedCount: user.acceptedCount + 1,
+        honestStreak: user.honestStreak + 1,
         reputation: clampReputation(user.reputation + acceptedReputationDelta),
       );
     } else {
@@ -608,6 +697,20 @@ class MockResponseRepository implements ResponseRepository {
         answeredCount: user.answeredCount + 1,
       );
     }
+
+    // Notify researcher with direct link to statistical report / review screen.
+    _store.addNotification(
+      uid: survey.ownerId,
+      title: result.status == ResponseStatus.accepted
+          ? 'New response received (${survey.title})'
+          : 'Response flagged for review (${survey.title})',
+      body: result.status == ResponseStatus.accepted
+          ? 'Respondent ${response.displayCode} completed your survey. View updated charts & CSV report.'
+          : 'Respondent ${response.displayCode} was flagged and is waiting for your review.',
+      route: result.status == ResponseStatus.accepted
+          ? '/surveys/${survey.id}/results'
+          : '/surveys/${survey.id}/responses?filter=flagged',
+    );
 
     await _store.persist();
     _store.notifyUser();
@@ -1101,5 +1204,28 @@ class MockAiRepository implements AiRepository {
     if (cleaned.isEmpty) return 'this service';
     final words = cleaned.split(' ').take(4).join(' ');
     return words.replaceAll(RegExp(r'[^A-Za-z0-9\s-]'), '').trim();
+  }
+}
+
+class MockNotificationRepository implements NotificationRepository {
+  MockNotificationRepository(this._store);
+
+  final MockStore _store;
+
+  @override
+  Future<List<AppNotification>> listNotifications(String uid) async {
+    _store.ensureInitialized();
+    return _store.notifications.where((n) => n.uid == uid).toList();
+  }
+
+  @override
+  Future<void> markAllRead(String uid) async {
+    _store.ensureInitialized();
+    for (var i = 0; i < _store.notifications.length; i++) {
+      if (_store.notifications[i].uid == uid && !_store.notifications[i].read) {
+        _store.notifications[i] = _store.notifications[i].copyWith(read: true);
+      }
+    }
+    await _store.persist();
   }
 }

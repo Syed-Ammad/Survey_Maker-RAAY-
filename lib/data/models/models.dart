@@ -1,3 +1,4 @@
+export 'notification_model.dart';
 export 'question_model.dart';
 export 'response_model.dart';
 export 'survey_model.dart';

@@ -28,13 +28,20 @@ abstract class AuthRepository {
     String? language,
     bool? notificationsOn,
     PayoutMethodConfig? payoutMethod,
+    int? age,
+    String? audienceGroup,
+    String? city,
+    String? institution,
+    bool? profileCompleted,
+    bool? tutorialSeen,
   });
+  Future<AppUser> toggleBookmark(String surveyId);
   Future<void> switchAccountForTesting(String uid);
   Future<void> logout();
   Future<void> deleteMyAccount();
 }
 
-/// Survey CRUD, publishing, closing, and discovery repository.
+/// Survey CRUD, publishing, pause/resume, duplicate, closing, and discovery repository.
 abstract class SurveyRepository {
   Future<List<SurveyModel>> listMySurveys(String ownerId);
   Future<List<SurveyModel>> listCommunitySurveys({required String currentUid});
@@ -50,8 +57,16 @@ abstract class SurveyRepository {
     required int deadlineDays,
     QualityLevel qualityLevel = QualityLevel.standard,
   });
+  Future<SurveyModel> duplicateSurvey(String surveyId);
+  Future<SurveyModel> togglePauseSurvey(String surveyId);
   Future<SurveyModel> closeSurvey(String surveyId);
   Future<void> runAutoCloseCheck();
+}
+
+/// In-app notifications repository.
+abstract class NotificationRepository {
+  Future<List<AppNotification>> listNotifications(String uid);
+  Future<void> markAllRead(String uid);
 }
 
 /// Response submission, review, appeal, and local answer draft repository.

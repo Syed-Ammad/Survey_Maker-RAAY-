@@ -107,8 +107,11 @@ void main() {
 
     expect(find.text('Online learning survey'), findsOneWidget);
     expect(find.textContaining('87 accepted responses'), findsOneWidget);
+    expect(find.text('Responses over time'), findsOneWidget);
 
     await tester.tap(find.text('Table view'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
     await tester.pumpAndSettle();
     expect(find.text('Option'), findsWidgets);
   });

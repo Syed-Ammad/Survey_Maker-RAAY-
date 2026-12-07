@@ -282,6 +282,35 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: AppSpacing.cardGap),
+              RaayCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Trust badges & streak', style: AppTypography.heading),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        RaayTag(
+                          kind: RaayTagKind.accepted,
+                          labelOverride: 'Honest streak: ${user.honestStreak}',
+                        ),
+                        const RaayTag(
+                          kind: RaayTagKind.exchange,
+                          labelOverride: 'Verified Phone',
+                        ),
+                        if (user.acceptedCount >= 10)
+                          const RaayTag(
+                            kind: RaayTagKind.accepted,
+                            labelOverride: '10+ Genuine Responses',
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: AppSpacing.sectionGap),
               Text('Recent activity', style: AppTypography.heading),
               const SizedBox(height: AppSpacing.sm),

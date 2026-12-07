@@ -137,11 +137,13 @@ class _MySurveysScreenState extends ConsumerState<MySurveysScreen> {
                               RaayTag(
                                 kind: switch (s.status) {
                                   SurveyStatus.live => RaayTagKind.live,
+                                  SurveyStatus.paused => RaayTagKind.flagged,
                                   SurveyStatus.draft => RaayTagKind.pending,
                                   SurveyStatus.closed => RaayTagKind.accepted,
                                 },
                                 labelOverride: switch (s.status) {
                                   SurveyStatus.live => 'Live',
+                                  SurveyStatus.paused => 'Paused',
                                   SurveyStatus.draft => 'Draft',
                                   SurveyStatus.closed => 'Closed',
                                 },

@@ -6,6 +6,7 @@ import 'package:raay/core/security/input_validators.dart';
 import 'package:raay/core/theme/colors.dart';
 import 'package:raay/core/theme/spacing.dart';
 import 'package:raay/core/theme/typography.dart';
+import 'package:raay/core/widgets/app_tutorial_overlay.dart';
 import 'package:raay/core/widgets/widgets.dart';
 import 'package:raay/data/models/models.dart';
 
@@ -276,26 +277,33 @@ class HelpSupportScreen extends StatelessWidget {
       appBar: const RaayTopBar(title: 'Help & support'),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screenMargin),
-        children: _faqs
-            .map(
-              (f) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: RaayCard(
-                  padding: EdgeInsets.zero,
-                  child: ExpansionTile(
-                    title: Text(
-                      f.q,
-                      style: AppTypography.body.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+        children: [
+          RaayButton(
+            label: 'Replay quick tour',
+            leadingIcon: Icons.explore_outlined,
+            variant: RaayButtonVariant.secondary,
+            onPressed: () => showAppTutorialDialog(context),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ..._faqs.map(
+            (f) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: RaayCard(
+                padding: EdgeInsets.zero,
+                child: ExpansionTile(
+                  title: Text(
+                    f.q,
+                    style: AppTypography.body.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
-                    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    children: [Text(f.a, style: AppTypography.label)],
                   ),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  children: [Text(f.a, style: AppTypography.label)],
                 ),
               ),
-            )
-            .toList(),
+            ),
+          ),
+        ],
       ),
     );
   }

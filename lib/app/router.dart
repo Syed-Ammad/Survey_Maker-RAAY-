@@ -6,6 +6,7 @@ import 'package:raay/core/theme/spacing.dart';
 import 'package:raay/core/widgets/design_gallery_screen.dart';
 import 'package:raay/core/widgets/widgets.dart';
 import 'package:raay/features/auth/phone_otp_screen.dart';
+import 'package:raay/features/auth/profile_setup_screen.dart';
 import 'package:raay/features/create/add_edit_question_screen.dart';
 import 'package:raay/features/create/ai_draft_review_screen.dart';
 import 'package:raay/features/create/ai_generate_screen.dart';
@@ -15,7 +16,9 @@ import 'package:raay/features/create/review_publish_screen.dart';
 import 'package:raay/features/create/templates_screen.dart';
 import 'package:raay/features/home/home_screen.dart';
 import 'package:raay/features/my_surveys/my_surveys_screen.dart';
+import 'package:raay/features/notifications/notifications_screen.dart';
 import 'package:raay/features/onboarding/onboarding_screen.dart';
+import 'package:raay/features/onboarding/welcome_celebration_screen.dart';
 import 'package:raay/features/profile/profile_screen.dart';
 import 'package:raay/features/profile/settings_screen.dart';
 import 'package:raay/features/profile/utility_screens.dart';
@@ -33,6 +36,9 @@ import 'package:raay/features/sharing/share_survey_screen.dart';
 abstract final class AppRoutes {
   static const String onboarding = '/onboarding';
   static const String authOtp = '/auth/otp';
+  static const String profileSetup = '/auth/profile-setup';
+  static const String welcomeCelebration = '/auth/welcome';
+  static const String notifications = '/notifications';
   static const String home = '/home';
   static const String mySurveys = '/my-surveys';
   static const String create = '/create';
@@ -86,7 +92,7 @@ CustomTransitionPage<void> buildSlidePage({
   );
 }
 
-/// Full GoRouter configuration wiring all screens (01-22, U1-U6, /gallery).
+/// Full GoRouter configuration wiring all screens (01-22, U1-U6, /gallery, profile setup, welcome, notifications).
 final routerProvider = Provider<GoRouter>((ref) {
   final authRepo = ref.read(authRepositoryProvider);
 
@@ -123,6 +129,28 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.profileSetup,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const ProfileSetupScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.welcomeCelebration,
+        pageBuilder: (context, state) => const NoTransitionPage(
+          child: WelcomeCelebrationScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        pageBuilder: (context, state) => buildSlidePage(
+          context: context,
+          state: state,
+          child: const NotificationsScreen(),
+        ),
+      ),
       ShellRoute(
         builder: (context, state, child) => _MainShellScaffold(
           location: state.uri.path,
@@ -131,8 +159,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: AppRoutes.home,
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: HomeScreen()),
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: HomeScreen(
+                showTour: state.uri.queryParameters['tour'] == 'true',
+              ),
+            ),
           ),
           GoRoute(
             path: AppRoutes.mySurveys,

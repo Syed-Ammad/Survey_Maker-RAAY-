@@ -18,6 +18,9 @@ final backendModeProvider = Provider<BackendMode>(
 /// Active app locale (`en` or `ur`).
 final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
 
+/// Active theme mode (`light`, `dark`, or `system`).
+final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.light);
+
 /// Shared mock store backing all mock repositories.
 final mockStoreProvider = Provider<MockStore>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider);
@@ -52,6 +55,10 @@ final shareRepositoryProvider = Provider<ShareRepository>((ref) {
 
 final aiRepositoryProvider = Provider<AiRepository>((ref) {
   return MockAiRepository();
+});
+
+final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
+  return MockNotificationRepository(ref.watch(mockStoreProvider));
 });
 
 /// Reactive current user stream + initial value.

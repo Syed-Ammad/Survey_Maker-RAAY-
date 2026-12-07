@@ -42,6 +42,12 @@ class AppUser {
     this.age = 22,
     this.audienceGroup = 'universityStudents',
     this.payoutMethod,
+    this.profileCompleted = true,
+    this.city = '',
+    this.institution = '',
+    this.tutorialSeen = true,
+    this.bookmarkedSurveyIds = const [],
+    this.honestStreak = 0,
   });
 
   final String uid;
@@ -60,6 +66,12 @@ class AppUser {
   final int age;
   final String audienceGroup;
   final PayoutMethodConfig? payoutMethod;
+  final bool profileCompleted;
+  final String city;
+  final String institution;
+  final bool tutorialSeen;
+  final List<String> bookmarkedSurveyIds;
+  final int honestStreak;
 
   ReputationLevel get level => computeReputationLevel(
     acceptedCount: acceptedCount,
@@ -94,6 +106,12 @@ class AppUser {
     int? age,
     String? audienceGroup,
     PayoutMethodConfig? payoutMethod,
+    bool? profileCompleted,
+    String? city,
+    String? institution,
+    bool? tutorialSeen,
+    List<String>? bookmarkedSurveyIds,
+    int? honestStreak,
   }) {
     return AppUser(
       uid: uid,
@@ -112,6 +130,12 @@ class AppUser {
       age: age ?? this.age,
       audienceGroup: audienceGroup ?? this.audienceGroup,
       payoutMethod: payoutMethod ?? this.payoutMethod,
+      profileCompleted: profileCompleted ?? this.profileCompleted,
+      city: city ?? this.city,
+      institution: institution ?? this.institution,
+      tutorialSeen: tutorialSeen ?? this.tutorialSeen,
+      bookmarkedSurveyIds: bookmarkedSurveyIds ?? this.bookmarkedSurveyIds,
+      honestStreak: honestStreak ?? this.honestStreak,
     );
   }
 
@@ -132,6 +156,12 @@ class AppUser {
     'age': age,
     'audienceGroup': audienceGroup,
     'payoutMethod': payoutMethod?.toJson(),
+    'profileCompleted': profileCompleted,
+    'city': city,
+    'institution': institution,
+    'tutorialSeen': tutorialSeen,
+    'bookmarkedSurveyIds': bookmarkedSurveyIds,
+    'honestStreak': honestStreak,
   };
 
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
@@ -155,6 +185,13 @@ class AppUser {
             Map<String, dynamic>.from(json['payoutMethod'] as Map),
           )
         : null,
+    profileCompleted: json['profileCompleted'] as bool? ?? true,
+    city: json['city'] as String? ?? '',
+    institution: json['institution'] as String? ?? '',
+    tutorialSeen: json['tutorialSeen'] as bool? ?? true,
+    bookmarkedSurveyIds:
+        (json['bookmarkedSurveyIds'] as List?)?.cast<String>() ?? const [],
+    honestStreak: (json['honestStreak'] as num?)?.toInt() ?? 0,
   );
 }
 

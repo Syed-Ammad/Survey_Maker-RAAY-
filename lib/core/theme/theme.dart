@@ -101,4 +101,73 @@ abstract final class AppTheme {
       ),
     );
   }
+
+  /// Indigo Night dark theme selectable in Settings.
+  static ThemeData dark() {
+    const darkBg = Color(0xFF0F1020);
+    const darkSurface = Color(0xFF191B30);
+    const darkBorder = Color(0xFF2D3052);
+    const darkText = Color(0xFFF3F4FF);
+    const darkMuted = Color(0xFFA6A8C9);
+
+    const colorScheme = ColorScheme(
+      brightness: Brightness.dark,
+      primary: Color(0xFF818CF8),
+      onPrimary: Color(0xFF0F1020),
+      primaryContainer: Color(0xFF282B52),
+      onPrimaryContainer: Color(0xFFE0E7FF),
+      secondary: Color(0xFFA78BFA),
+      onSecondary: Color(0xFF0F1020),
+      error: Color(0xFFF87171),
+      onError: Color(0xFF0F1020),
+      surface: darkSurface,
+      onSurface: darkText,
+      onSurfaceVariant: darkMuted,
+      outline: darkBorder,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: darkBg,
+      fontFamily: AppTypography.primaryFont,
+      appBarTheme: AppBarTheme(
+        backgroundColor: darkBg,
+        foregroundColor: darkText,
+        elevation: 0,
+        centerTitle: true,
+        titleTextStyle: AppTypography.heading.copyWith(color: darkText),
+      ),
+      cardTheme: CardThemeData(
+        color: darkSurface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+          side: const BorderSide(color: darkBorder),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: darkBorder,
+        thickness: 1,
+        space: 1,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: darkSurface,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+          borderSide: const BorderSide(color: darkBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+          borderSide: const BorderSide(color: darkBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+          borderSide: const BorderSide(color: Color(0xFF818CF8), width: 1.5),
+        ),
+      ),
+    );
+  }
 }

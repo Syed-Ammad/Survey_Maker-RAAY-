@@ -4,7 +4,7 @@ import 'package:raay/data/models/question_model.dart';
 
 enum CollectionMode { exchange, paid }
 
-enum SurveyStatus { draft, live, closed }
+enum SurveyStatus { draft, live, paused, closed }
 
 enum CloseRule { target, date }
 

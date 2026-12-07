@@ -138,9 +138,8 @@ class _PhoneOtpScreenState extends ConsumerState<PhoneOtpScreen> {
       );
       if (!mounted) return;
       ref.read(dataVersionProvider.notifier).state++;
-      if (res.isNewAccount) {
-        RaayToast.show(context, message: 'Rs 100 demo welcome credit added!');
-        context.go(AppRoutes.mySurveys);
+      if (res.isNewAccount || !res.user.profileCompleted) {
+        context.go(AppRoutes.profileSetup);
       } else {
         context.go(AppRoutes.home);
       }

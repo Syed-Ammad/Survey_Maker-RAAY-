@@ -25,11 +25,31 @@ class MockStore {
   final List<SurveyResponse> responses = [];
   final Map<String, ShareLinkModel> shareLinks = {};
   final Map<String, Map<String, Object>> answerDrafts = {};
+  final List<AppNotification> notifications = [];
   int responseCounter = 400;
 
   Stream<AppUser?> get userStream => _userController.stream;
 
   AppUser? get currentUser => currentUid != null ? users[currentUid] : null;
+
+  void addNotification({
+    required String uid,
+    required String title,
+    required String body,
+    String? route,
+  }) {
+    notifications.insert(
+      0,
+      AppNotification(
+        id: 'notif_${DateTime.now().millisecondsSinceEpoch}_${notifications.length}',
+        uid: uid,
+        title: title,
+        body: body,
+        route: route,
+        createdAt: DateTime.now(),
+      ),
+    );
+  }
 
   void ensureInitialized() {
     if (_initialized) return;
@@ -74,6 +94,26 @@ class MockStore {
     shareLinks
       ..clear()
       ..addAll(MockSeedData.buildShareLinks());
+    notifications
+      ..clear()
+      ..addAll([
+        AppNotification(
+          id: 'notif_seed_1',
+          uid: MockSeedData.ayeshaUid,
+          title: '6 responses flagged for review',
+          body: 'Online learning survey has 6 flagged responses waiting for your decision.',
+          route: '/surveys/${MockSeedData.onlineLearningSurveyId}/responses?filter=flagged',
+          createdAt: DateTime.now().subtract(const Duration(hours: 2)),
+        ),
+        AppNotification(
+          id: 'notif_seed_2',
+          uid: MockSeedData.ayeshaUid,
+          title: 'Results report updated',
+          body: '87 accepted responses are ready in charts and statistical CSV export.',
+          route: '/surveys/${MockSeedData.onlineLearningSurveyId}/results',
+          createdAt: DateTime.now().subtract(const Duration(hours: 5)),
+        ),
+      ]);
     currentUid = null;
   }
 
@@ -143,6 +183,14 @@ class MockStore {
         (k, v) => MapEntry(k, v is List ? v.map((e) => e.toString()).toList() : v.toString()),
       );
     }
+
+    notifications
+      ..clear()
+      ..addAll(
+        (data['notifications'] as List? ?? const []).map(
+          (e) => AppNotification.fromJson(Map<String, dynamic>.from(e as Map)),
+        ),
+      );
   }
 
   Future<void> persist() async {
@@ -158,6 +206,7 @@ class MockStore {
       'responses': responses.map((e) => e.toJson()).toList(),
       'shareLinks': shareLinks.map((k, v) => MapEntry(k, v.toJson())),
       'answerDrafts': answerDrafts,
+      'notifications': notifications.map((n) => n.toJson()).toList(),
     };
     await prefs!.setString(_storageKey, jsonEncode(payload));
   }
